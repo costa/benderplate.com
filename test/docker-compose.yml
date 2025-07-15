@@ -1,0 +1,91 @@
+services:
+  _init:
+    build: ..
+    networks:
+      - default
+      - log_dev_default
+    volumes:
+      - benderplatecom_var:/var/app
+      - benderplate.com:/data
+    command:
+      - /bin/bash
+      - -ec
+      - |
+        bin/rails db:prepare
+        rm -f tmp/pids/server.pid
+    environment:
+      - FLUENTD_HOST=fluentd
+      - FLUENTD_PORT=24224
+      - RAILS_ENV=development
+  # NOTE otherwise, all the assets will just load from `...asset_host`
+  # NOTE we rely on another process with wh2p anyway, so this checks out?
+  wkhtmltopdf-asset-pack-locator:
+    build:
+      context: ..
+      dockerfile_inline: |
+        FROM ruby:3.4
+        RUN gem install sinatra rackup puma silencer
+        COPY app/assets/helpers/wkhtmltopdf_asset_pack_locating_server /usr/bin/
+        CMD wkhtmltopdf_asset_pack_locating_server
+    volumes:
+      - benderplatecom_var:/var/app
+    environment:
+      - PORT=28601
+      # NOTE I wonder how this will resolve...
+      - ASSET_PACK_SVC_URI=http://benderplate.com
+      - RACK_ENV=production
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:28601/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 1s
+      start_interval: 2s
+  benderplate.com:
+    depends_on:
+      _init:
+        condition: service_completed_successfully
+      wkhtmltopdf-asset-pack-locator:
+        condition: service_healthy
+    build: ..
+    networks:
+      - default
+      - log_dev_default
+    volumes:
+      - ..:/app
+      - benderplatecom_var:/var/app
+      - benderplate.com:/data
+    environment:
+      - FLUENTD_HOST=fluentd
+      - FLUENTD_PORT=24224
+      - RAILS_ENV=development
+      - WICKED_PDF_HELPER_SERVER_URI=http://wkhtmltopdf-asset-pack-locator:28601
+      - WICKED_PDF_TMP_DIR_PATH=/var/app/tmp
+      - RAILS_ADMIN=op
+    # NOTE no healthcheck because we're cool like that
+  tester:
+    # TODO... integ tests BUT also, slim down for integ or merge with above somehow
+    # depends_on:
+    #   - benderplate.com
+    build: ..
+    volumes:
+      - ..:/app
+      - tester_var:/var/app
+      - tester_data:/data
+    command: bin/rake test
+    environment:
+      - RAILS_LOG_TO_STDOUT=y
+      - PORT=0  # NOTE just to "cancel" the image's default
+      # TODO... above
+      # - API_URI=http://benderplate.com
+networks:
+  default:
+    name: benderplatecom_dev_default
+  log_dev_default:
+    external: true
+volumes:
+  benderplate.com:
+  # NOTE tmpfs doesn't perform too well (with fsevents etc)
+  benderplatecom_var:
+  tester_var:
+  tester_data:

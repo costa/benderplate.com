@@ -1,0 +1,8 @@
+#!/bin/bash -ex
+test "$#" -gt 1 && echo "Unsupported args: $@" >&2 && exit 145
+cd "$( dirname "${BASH_SOURCE[0]}" )"/..
+
+export COMPOSE_FILE=docker-compose.yml
+export COMPOSE_PROJECT_NAME=benderplatecom
+
+docker compose --compatibility run --rm benderplate.com bin/rails db:setup

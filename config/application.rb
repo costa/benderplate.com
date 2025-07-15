@@ -1,6 +1,6 @@
-require_relative "boot"
+require_relative 'boot'
 
-require "rails/all"
+require 'rails/all'
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -22,6 +22,37 @@ module BenderplateCom
     # in config/environments, which are processed later.
     #
     # config.time_zone = "Central Time (US & Canada)"
-    # config.eager_load_paths << Rails.root.join("extras")
+    # config.eager_load_paths << Rails.root.join('extras')
+
+    # NOTE integrating https://github.com/actindi/act-fluent-logger-rails
+    # (logging stuff moved from production.rb)
+
+    # Use default logging formatter so that PID and timestamp are not suppressed.
+    config.log_formatter = ::Logger::Formatter.new
+
+    # Use a different logger for distributed setups.
+    # require 'syslog/logger'
+    # config.logger = ActiveSupport::TaggedLogging.new(Syslog::Logger.new 'app-name')
+
+    config.action_controller.include_all_helpers = false
+
+    config.logger =
+      if ENV['RAILS_LOG_TO_STDOUT'].present?
+        logger = ActiveSupport::Logger.new(STDOUT)
+        logger.formatter = config.log_formatter
+        ActiveSupport::TaggedLogging.new logger
+      else
+        ActFluentLoggerRails::Logger.new settings: {
+                                           host: ENV['FLUENTD_HOST'],
+                                           port: ENV['FLUENTD_PORT'].to_i,
+                                           tag: 'benderplatecom',
+                                           messages_type: 'array',
+                                           severity_key: '@tag'
+                                         }
+      end
+
+    # NOTE from environments/production.rb previously
+    config.hosts <<
+      'benderplate.com'  # TODO? constantise?
   end
 end

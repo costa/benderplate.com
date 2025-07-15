@@ -1,0 +1,11 @@
+#!/bin/bash -e
+test "$#" -gt 1 && echo "Unsupported args: $@" >&2 && exit 145
+cd "$( dirname "${BASH_SOURCE[0]}" )"/..
+
+echo "BEWARE Updating EVERYTHING (incl. ruby & node image versions, well, almost.)" >&2
+echo >&2
+sleep 2
+
+# NOTE image versions from Dockerfile
+docker run --rm -it -v "`pwd`:`pwd`" -w "`pwd`" ruby:3.4 sh -ec 'gem install bundler; bundle update'
+docker run --rm -it -v "`pwd`:`pwd`" -w "`pwd`" node:24 sh -ec 'mkdir -p /var/app/node_modules; yarn install; yarn upgrade'

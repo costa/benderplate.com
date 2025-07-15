@@ -1,0 +1,22 @@
+!!!
+%html
+  %head
+    %meta{:content => 'text/html; charset=UTF-8', 'http-equiv' => 'Content-Type'}/
+    %title= content_for(:title) || "Benderplate Com"
+    %meta{:content => 'width=device-width,initial-scale=1', :name => 'viewport'}/
+    %meta{name: 'description', content: "Bender: WWW presence"}
+    %meta{name: 'author', content: "Bender"}
+    -# TODO? %link{rel: 'image_src', href: image_path('logo-512x512.png')}
+    %meta{:content => 'yes', :name => 'apple-mobile-web-app-capable'}/
+    %meta{:content => 'yes', :name => 'mobile-web-app-capable'}/
+    = csrf_meta_tags
+    = csp_meta_tag
+    = yield :head
+    %link{:href => '/icon.png', :rel => 'icon', :type => 'image/png'}/
+    %link{:href => '/icon.svg', :rel => 'icon', :type => 'image/svg+xml'}/
+    %link{:href => '/icon.png', :rel => 'apple-touch-icon'}/
+    = stylesheet_link_tag 'application', 'data-turbo-track': 'reload'
+    = javascript_include_tag 'application', 'data-turbo-track': 'reload', type: 'module'
+  -# NOTE unqualified...
+  %body{:class => controller_name}
+    = yield

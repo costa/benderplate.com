@@ -1,0 +1,15 @@
+#!/bin/bash -ex
+test "$#" -gt 1 && echo "Unsupported args: $@" >&2 && exit 145
+cd "$( dirname "${BASH_SOURCE[0]}" )"/..
+
+TESTER=${1:-tester}
+
+export COMPOSE_FILE=test/docker-compose.yml
+export COMPOSE_PROJECT_NAME=benderplatecom_dev
+
+docker compose --compatibility rm -svf
+docker compose --compatibility down -v --remove-orphans
+docker compose --compatibility --progress=plain build --force-rm
+docker compose --compatibility run "$TESTER" && \
+    (docker compose --compatibility down -v --remove-orphans  || echo "Oh well..." >&2 && docker compose --compatibility rm -svf ) || \
+        docker compose --compatibility logs

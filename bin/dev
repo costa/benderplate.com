@@ -1,11 +1,13 @@
-#!/usr/bin/env sh
+#!/bin/bash -e
+test "$#" -ne 0 && echo "Unsupported args: $@" >&2 && exit 145
+cd "$( dirname "${BASH_SOURCE[0]}" )"/..
 
-if gem list --no-installed --exact --silent foreman; then
-  echo "Installing foreman..."
-  gem install foreman
-fi
+export COMPOSE_FILE=test/docker-compose.yml
+export COMPOSE_PROJECT_NAME=benderplatecom_dev
 
-# Default to port 3000 if not specified
-export PORT="${PORT:-3000}"
-
-exec foreman start -f Procfile.dev --env /dev/null "$@"
+docker compose --compatibility rm -svf
+docker compose --compatibility down -v --remove-orphans
+docker compose --compatibility build --force-rm
+docker compose --compatibility up
+docker compose --compatibility rm -svf
+docker compose --compatibility down -v --remove-orphans

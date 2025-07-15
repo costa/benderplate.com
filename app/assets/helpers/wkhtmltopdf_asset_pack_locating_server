@@ -1,0 +1,33 @@
+#!/usr/bin/env ruby
+
+require 'net/http'
+require 'uri'
+
+ASSET_PACK_SVC_URI = ENV['ASSET_PACK_SVC_URI']
+
+require 'sinatra'
+
+# XXX Disable Sinatra's own logger and use our silenced one instead
+disable :logging
+require 'silencer/rack/logger'
+use Silencer::Logger, silence: ['/up']
+
+
+get '*' do |path_s|
+  if path_s.end_with? '.html'
+    content_type 'text/html'
+    File.read path_s
+  elsif path_s == '/up'
+    204
+  else
+    asset_pack_url = "#{ASSET_PACK_SVC_URI}#{path_s}"
+    begin
+      res = Net::HTTP.get_response(URI.parse asset_pack_url)
+      content_type res.content_type
+      status res.code
+      res.body
+    rescue Net::ReadTimeout
+      502
+    end
+  end
+end

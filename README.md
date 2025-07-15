@@ -22,3 +22,8 @@ Things you may want to cover:
 * Deployment instructions
 
 * ...
+
+## TODO
+
+- Procfile.dev is not really supported, probably needs some tuninng
+with the current dev env setup.

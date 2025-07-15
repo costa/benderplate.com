@@ -1,0 +1,10 @@
+#!/bin/bash -ex
+test "$#" -gt 1 && echo "Unsupported args: $@" >&2 && exit 145
+cd "$( dirname "${BASH_SOURCE[0]}" )"/..
+
+export COMPOSE_FILE=test/docker-compose.yml
+export COMPOSE_PROJECT_NAME=benderplatecom_dev
+
+docker compose --compatibility run --rm benderplate.com bin/rails db:drop  || >&2 echo "Nothing to drop? OK then..."
+docker compose --compatibility run --rm benderplate.com bin/rails db:setup
+docker compose --compatibility run --rm benderplate.com touch tmp/restart.txt
