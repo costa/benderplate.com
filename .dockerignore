@@ -9,7 +9,8 @@ docker-compose*yml
 
 /.env*
 
-/config/master.key
-/config/credentials/*.key
+# TODO? somehow othewise?
+# /config/master.key
+# /config/credentials/*.key
 
 /.devcontainer
