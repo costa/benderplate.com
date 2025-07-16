@@ -10,13 +10,11 @@ Rails.application.config.assets.version = "1.0"
 
 Rails.application.config.assets.unknown_asset_fallback = false
 
-# XXX
 # # TODO! https://github.com/sass/sassc-ruby/issues/207#issuecomment-675571476
 # Rails.application.config.assets.configure do |env|
 #   env.export_concurrent = false
 # end
 
-# XXX
 # # Add Yarn node_modules folder to the asset load path.
 # Rails.application.config.assets.paths << Rails.root.join('node_modules')
 

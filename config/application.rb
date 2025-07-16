@@ -24,6 +24,8 @@ module BenderplateCom
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join('extras')
 
+    config.action_controller.include_all_helpers = false
+
     # NOTE integrating https://github.com/actindi/act-fluent-logger-rails
     # (logging stuff moved from production.rb)
 
@@ -34,7 +36,7 @@ module BenderplateCom
     # require 'syslog/logger'
     # config.logger = ActiveSupport::TaggedLogging.new(Syslog::Logger.new 'app-name')
 
-    config.action_controller.include_all_helpers = false
+    config.log_level = ENV.fetch('RAILS_LOG_LEVEL', 'info')
 
     config.logger =
       if ENV['RAILS_LOG_TO_STDOUT'].present?
@@ -51,8 +53,11 @@ module BenderplateCom
                                          }
       end
 
+    # Prevent health checks from clogging up the logs.
+    config.silence_healthcheck_path = '/up'
+
     # NOTE from environments/production.rb previously
-    config.hosts <<
+    config.hosts << 'localhost' <<
       'benderplate.com'  # TODO? constantise?
   end
 end

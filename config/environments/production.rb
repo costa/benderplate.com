@@ -33,12 +33,13 @@ Rails.application.configure do
   # Skip http-to-https redirect for the default health check endpoint.
   # config.ssl_options = { redirect: { exclude: ->(request) { request.path == '/up' } } }
 
+  # NOTE integrating https://github.com/actindi/act-fluent-logger-rails
+  # (logging stuff moved to application.rb)
+
   # Change to 'debug' to log everything (including potentially personally-identifiable information!)
   config.log_level = ENV.fetch('RAILS_LOG_LEVEL', 'info')
 
   # Prepend all log lines with the following tags.
-  # NOTE integrating https://github.com/actindi/act-fluent-logger-rails
-  # (logging stuff moved to application.rb)
   # config.log_tags = [ :request_id ]
 
   # Prevent health checks from clogging up the logs.
@@ -52,7 +53,8 @@ Rails.application.configure do
 
   # Replace the default in-process and non-durable queuing backend for Active Job.
   config.active_job.queue_adapter = :solid_queue
-  config.solid_queue.connects_to = { database: { writing: :queue } }
+  # SEE database.yml: config.solid_queue.connects_to = { database: { writing: :queue } }
+  config.solid_queue.connects_to = { database: { writing: :primary } }
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.

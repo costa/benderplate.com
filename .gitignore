@@ -11,5 +11,7 @@
 /public/assets
 
 /config/master.key
+/config/credentials/*
+/config/credentials*
 
 yarn-error.log

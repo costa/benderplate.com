@@ -5,7 +5,7 @@ services:
       - default
       - log_dev_default
     volumes:
-      - benderplatecom_var:/var/app
+      - benderplatecom_tmp:/var/app/tmp
       - benderplate.com:/data
     command:
       - /bin/bash
@@ -28,7 +28,7 @@ services:
         COPY app/assets/helpers/wkhtmltopdf_asset_pack_locating_server /usr/bin/
         CMD wkhtmltopdf_asset_pack_locating_server
     volumes:
-      - benderplatecom_var:/var/app
+      - benderplatecom_tmp:/var/app/tmp
     environment:
       - PORT=28601
       # NOTE I wonder how this will resolve...
@@ -53,7 +53,7 @@ services:
       - log_dev_default
     volumes:
       - ..:/app
-      - benderplatecom_var:/var/app
+      - benderplatecom_tmp:/var/app/tmp
       - benderplate.com:/data
     environment:
       - FLUENTD_HOST=fluentd
@@ -70,7 +70,7 @@ services:
     build: ..
     volumes:
       - ..:/app
-      - tester_var:/var/app
+      - tester_tmp:/var/app/tmp
       - tester_data:/data
     command: bin/rake test
     environment:
@@ -86,6 +86,6 @@ networks:
 volumes:
   benderplate.com:
   # NOTE tmpfs doesn't perform too well (with fsevents etc)
-  benderplatecom_var:
-  tester_var:
+  benderplatecom_tmp:
+  tester_tmp:
   tester_data:

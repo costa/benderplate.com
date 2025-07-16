@@ -7,10 +7,10 @@ ASSET_PACK_SVC_URI = ENV['ASSET_PACK_SVC_URI']
 
 require 'sinatra'
 
-# XXX Disable Sinatra's own logger and use our silenced one instead
+# Disable Sinatra's own logger and use our silenced one instead
 disable :logging
 require 'silencer/rack/logger'
-use Silencer::Logger, silence: ['/up']
+use Silencer::Logger, paths: ['/up']
 
 
 get '*' do |path_s|

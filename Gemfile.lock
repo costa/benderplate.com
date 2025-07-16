@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/costa/act-fluent-logger-rails.git
-  revision: 2250de6af5c4f8430515ffcf8b5b432ffde45a3f
+  revision: 43ddc4a50d4c3dcdbeef87f5b8447aea2aace8ce
   branch: tag-severity
   specs:
     act-fluent-logger-rails (0.6.4)
@@ -118,7 +118,7 @@ GEM
       irb (~> 1.10)
       reline (>= 0.3.8)
     drb (2.2.3)
-    erb (5.0.1)
+    erb (5.0.2)
     erubi (1.13.1)
     erubis (2.7.0)
     et-orbi (1.2.11)
@@ -146,7 +146,7 @@ GEM
       ruby_parser (~> 3.5)
     i18n (1.14.7)
       concurrent-ruby (~> 1.0)
-    io-console (0.8.0)
+    io-console (0.8.1)
     irb (1.15.2)
       pp (>= 0.6.0)
       rdoc (>= 4.0.0)
@@ -215,11 +215,10 @@ GEM
     pp (0.6.2)
       prettyprint
     prettyprint (0.2.0)
-    propshaft (1.1.0)
+    propshaft (1.2.0)
       actionpack (>= 7.0.0)
       activesupport (>= 7.0.0)
       rack
-      railties (>= 7.0.0)
     psych (5.2.6)
       date
       stringio

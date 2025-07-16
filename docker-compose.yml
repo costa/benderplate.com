@@ -6,21 +6,22 @@ services:
     volumes:
       - ./gwww/nginx.conf:/etc/nginx/conf.d/default.conf
     ports:
-      # TODO! NOTE by convention, the same port as tunneled
-      - 99999:80
+      # TODO! NOTE by convention, the same port as tunneled 80
+      - 99999:8080
+    restart: on-failure
   _init:
     build: .
     networks:
       - default
       - log_default
     volumes:
-      - benderplatecom_var:/var/app
+      - benderplatecom_tmp:/var/app/tmp
       - benderplate.com:/data
     command:
       - /bin/bash
       - -ec
       - |
-        bin/rails db:prepare
+        SECRET_KEY_BASE_DUMMY=1 bin/rails db:prepare
         rm -f tmp/pids/server.pid
     environment:
       - FLUENTD_HOST=fluentd
@@ -36,11 +37,11 @@ services:
         COPY app/assets/helpers/wkhtmltopdf_asset_pack_locating_server /usr/bin/
         CMD wkhtmltopdf_asset_pack_locating_server
     volumes:
-      - benderplatecom_var:/var/app
+      - benderplatecom_tmp:/var/app/tmp
     environment:
       - PORT=28601
       # NOTE I wonder how this will resolve...
-      - ASSET_PACK_SVC_URI=http://benderplate.com:8881
+      - ASSET_PACK_SVC_URI=http://benderplate.com
       - RACK_ENV=production
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:28601/up"]
@@ -49,6 +50,7 @@ services:
       retries: 5
       start_period: 1s
       start_interval: 2s
+    restart: on-failure
   benderplate.com:
     depends_on:
       _init:
@@ -60,10 +62,10 @@ services:
       - default
       - log_default
     volumes:
-      - benderplatecom_var:/var/app
+      - benderplatecom_tmp:/var/app/tmp
       - benderplate.com:/data
     environment:
-      - PORT=8881
+      - PORT=80
       - FLUENTD_HOST=fluentd
       - FLUENTD_PORT=24224
       - RAILS_ENV=production
@@ -72,12 +74,13 @@ services:
       # ATTN Double Caution! keep this for yourself buddy, no auth at /op!
       - RAILS_ADMIN=op  # CAUTION this admin is unprotected
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8881/up"]
+      test: ["CMD", "curl", "-f", "http://localhost/up"]
       interval: 30s
       timeout: 10s
       retries: 5
       start_period: 1s
       start_interval: 2s
+    restart: on-failure
 networks:
   default:
     name: benderplatecom_default
@@ -87,4 +90,4 @@ volumes:
   benderplate.com:
     external: true
   # NOTE tmpfs doesn't perform too well (with fsevents etc)
-  benderplatecom_var:
+  benderplatecom_tmp:
