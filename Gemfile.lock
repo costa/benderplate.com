@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/costa/act-fluent-logger-rails.git
-  revision: 43ddc4a50d4c3dcdbeef87f5b8447aea2aace8ce
+  revision: ec7943ce2c4679c968be0558bb905ae1fe16ce06
   branch: tag-severity
   specs:
     act-fluent-logger-rails (0.6.4)
