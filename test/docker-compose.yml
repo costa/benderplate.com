@@ -21,11 +21,12 @@ services:
   # NOTE we rely on another process with wh2p anyway, so this checks out?
   wkhtmltopdf-asset-pack-locator:
     build:
-      context: ..
+      context: ../app/assets/helpers
+      # TODO https://github.com/stve/silencer/issues/38
       dockerfile_inline: |
         FROM ruby:3.4
-        RUN gem install sinatra rackup puma silencer
-        COPY app/assets/helpers/wkhtmltopdf_asset_pack_locating_server /usr/bin/
+        RUN gem install 'rack:~>3.1.16' sinatra rackup puma silencer
+        COPY wkhtmltopdf_asset_pack_locating_server /usr/bin/
         CMD wkhtmltopdf_asset_pack_locating_server
     volumes:
       - benderplatecom_tmp:/var/app/tmp
