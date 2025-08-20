@@ -31,12 +31,7 @@ services:
   wkhtmltopdf-asset-pack-locator:
     build:
       context: app/assets/helpers
-      # TODO https://github.com/stve/silencer/issues/38
-      dockerfile_inline: |
-        FROM ruby:3.4
-        RUN gem install 'rack:~>3.1.16' sinatra rackup puma silencer
-        COPY wkhtmltopdf_asset_pack_locating_server /usr/bin/
-        CMD wkhtmltopdf_asset_pack_locating_server
+      dockerfile: wkhtmltopdf-asset-pack-locator.Dockerfile
     volumes:
       - benderplatecom_tmp:/var/app/tmp
     environment:

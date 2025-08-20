@@ -7,7 +7,7 @@ COPY package.json yarn.lock ./
 RUN yarn install --immutable
 
 
-FROM ruby:3.4
+FROM ruby:3.4-bookworm
 
 # NOTE no idea why `< /dev/null` is not enough
 ENV DEBIAN_FRONTEND=noninteractive
